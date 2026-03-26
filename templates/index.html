@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dental Care Clinic</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #007bff;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .services {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .service {
+            background: white;
+            padding: 1rem;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            flex: 1 1 300px;
+        }
+        .chatbot {
+            background: white;
+            padding: 1rem;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .appointments {
+            background: white;
+            padding: 1rem;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+        .appointments form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .appointments label {
+            font-weight: bold;
+        }
+        .appointments input, .appointments select {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        .appointments button {
+            padding: 0.5rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        .appointments button:hover {
+            background-color: #0056b3;
+        }
+        #appointment-message {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            border-radius: 3px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        #chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        #user-input {
+            width: 70%;
+            padding: 0.5rem;
+        }
+        button {
+            padding: 0.5rem 1rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Welcome to Dental Care Clinic</h1>
+        <p>Your smile is our priority</p>
+        <nav>
+            {% if logged_in %}
+                <span>Welcome, {{ username }}!</span>
+                <a href="/logout" style="color: white; text-decoration: none; margin-left: 1rem;">Logout</a>
+            {% else %}
+                <a href="/login" style="color: white; text-decoration: none; margin-right: 1rem;">Login</a>
+                <a href="/signup" style="color: white; text-decoration: none;">Sign Up</a>
+            {% endif %}
+            <a href="/admin" style="color: white; text-decoration: none; margin-left: 1rem;">Admin</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <section class="services">
+            <div class="service">
+                <h3>General Dentistry</h3>
+                <p>Comprehensive dental care including check-ups, cleanings, and fillings.</p>
+            </div>
+            <div class="service">
+                <h3>Cosmetic Dentistry</h3>
+                <p>Teeth whitening, veneers, and other aesthetic treatments.</p>
+            </div>
+            <div class="service">
+                <h3>Emergency Care</h3>
+                <p>24/7 emergency dental services for urgent situations.</p>
+            </div>
+            <div class="service">
+                <h3>Orthodontics</h3>
+                <p>Braces and aligners for straighter smiles.</p>
+            </div>
+        </section>
+
+        <section class="chatbot">
+            <h3>Ask Our Dental Assistant</h3>
+            <div id="chat-messages"></div>
+            <input type="text" id="user-input" placeholder="Ask about our services...">
+            <button onclick="sendMessage()">Send</button>
+            {% if not logged_in %}
+            <p>You can ask general questions now. <a href="/login">Login</a> to book appointments and access your account.</p>
+            {% endif %}
+        </section>
+
+        {% if logged_in %}
+        <section class="appointments">
+            <h3>Book an Appointment</h3>
+            <form id="appointment-form">
+                <label for="date">Date:</label>
+                <input type="date" id="date" name="date" min="{{ today }}" required>
+                <label for="time">Time:</label>
+                <select id="time" name="time" required>
+                    <option value="">Select a date first</option>
+                </select>
+                <label for="service">Service:</label>
+                <select id="service" name="service" required>
+                    <option value="">Select a service</option>
+                    <option value="General Dentistry">General Dentistry</option>
+                    <option value="Cosmetic Dentistry">Cosmetic Dentistry</option>
+                    <option value="Emergency Care">Emergency Care</option>
+                    <option value="Orthodontics">Orthodontics</option>
+                    <option value="Cleaning">Cleaning</option>
+                </select>
+                <button type="submit">Book Appointment</button>
+            </form>
+            <div id="appointment-message"></div>
+
+            <h3>Your Appointments</h3>
+            {% if appointments %}
+            <ul>
+                {% for appt in appointments %}
+                <li>{{ appt[1] }} at {{ appt[2] }} - {{ appt[3] }} ({{ appt[4] }})</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No appointments scheduled.</p>
+            {% endif %}
+        </section>
+        {% endif %}
+    </div>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('user-input');
+            const messages = document.getElementById('chat-messages');
+            const message = input.value.trim();
+            if (message) {
+                messages.innerHTML += '<p><strong>You:</strong> ' + message + '</p>';
+                input.value = '';
+
+                fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({message: message}),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    messages.innerHTML += '<p><strong>Assistant:</strong> ' + data.response + '</p>';
+                    messages.scrollTop = messages.scrollHeight;
+                });
+            }
+        }
+
+        document.getElementById('user-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Appointment booking
+        const dateInput = document.getElementById('date');
+        const appointmentForm = document.getElementById('appointment-form');
+
+        if (dateInput) {
+            dateInput.addEventListener('change', function() {
+                const date = this.value;
+                if (date) {
+                    fetch('/get_available_slots', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: 'date=' + encodeURIComponent(date)
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        const timeSelect = document.getElementById('time');
+                        timeSelect.innerHTML = '<option value="">Select a time</option>';
+                        data.slots.forEach(slot => {
+                            const option = document.createElement('option');
+                            option.value = slot;
+                            option.textContent = slot;
+                            timeSelect.appendChild(option);
+                        });
+                    });
+                }
+            });
+        }
+
+        if (appointmentForm) {
+            appointmentForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                fetch('/book_appointment', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    const messageDiv = document.getElementById('appointment-message');
+                    messageDiv.textContent = data.message;
+                    messageDiv.className = data.success ? 'success' : 'error';
+                    if (data.success) {
+                        this.reset();
+                        document.getElementById('time').innerHTML = '<option value="">Select a date first</option>';
+                        // Reload page to show new appointment
+                        setTimeout(() => location.reload(), 2000);
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>

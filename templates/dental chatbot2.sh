@@ -1,0 +1,1 @@
+& "c:/Users/dr venus john/OneDrive/Desktop/DentalChatbot/.venv/Scripts/python.exe" "main.py"
